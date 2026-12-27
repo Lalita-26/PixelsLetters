@@ -49,7 +49,7 @@ export default function WishWall({ endpoint, sentId }) {
       <div className="wall-hero">
         <span className="scene-mark" aria-hidden="true">✧</span>
         <h1 id="wall-title" tabIndex={-1} ref={heading}>จดหมายใต้แสงดาว</h1>
-        <p>ฝากคำอวยพรให้ Pixels แล้วอ่านจดหมายบนท้องฟ้าได้เลย</p>
+        <p>ฝากคำอวยพรแล้วอ่านจดหมายบนท้องฟ้าได้เลย</p>
         <div className="flex flex-wrap justify-center gap-3">
           <a className="btn-main" href="#write">เขียนคำอวยพร <span aria-hidden="true">✦</span></a>
         </div>
