@@ -23,17 +23,16 @@ test('shared letters survive reopening the database and private letters stay off
 
     store.save('pixels-letters:birthday-2026', { ...wish, message: 'private', createdAt: 10 });
     assert.deepEqual((await read()).wishes, []);
-    assert.equal((await post({ ...wish, consent: true })).status, 400);
-    assert.equal((await post({ ...wish, shareOnWall: true, message: '   ' })).status, 400);
-    assert.equal((await post({ ...wish, shareOnWall: true }, { 'Sec-Fetch-Site': 'cross-site' })).status, 403);
-    assert.equal((await post({ ...wish, shareOnWall: true })).status, 201);
-    assert.equal((await post({ ...wish, shareOnWall: true })).status, 201);
+    assert.equal((await post({ ...wish, message: '   ' })).status, 400);
+    assert.equal((await post(wish, { 'Sec-Fetch-Site': 'cross-site' })).status, 403);
+    assert.equal((await post(wish)).status, 201);
+    assert.equal((await post(wish)).status, 201);
 
     store.close();
     store = sqliteStore();
     handle = makeWishHandler({}, store);
     assert.deepEqual((await read()).wishes, [{ ...wish, name: 'ดาวดวงหนึ่ง' }]);
-    const onScreen = { ...wish, id: randomUUID(), name: 'Screen author', message: 'แสดงบนจอได้', shareOnWall: true, shareOnScreen: true };
+    const onScreen = { ...wish, id: randomUUID(), name: 'Screen author', message: 'แสดงบนจอได้', shareOnScreen: true };
     assert.equal((await post(onScreen)).status, 201);
     const screen = await read('?view=screen');
     assert.deepEqual(screen.highlights, [{ id: onScreen.id, message: onScreen.message, colour: onScreen.colour }]);
@@ -42,7 +41,7 @@ test('shared letters survive reopening the database and private letters stay off
     assert.equal((await post({ ...onScreen, id: randomUUID(), shareOnScreen: 'true' })).status, 201);
     assert.equal((await read('?view=screen')).highlights.length, 1);
     for (let index = 0; index < 10; index++) {
-      assert.equal((await post({ ...wish, id: randomUUID(), shareOnWall: true, name: `Fan ${index}` })).status, 201);
+      assert.equal((await post({ ...wish, id: randomUUID(), name: `Fan ${index}` })).status, 201);
     }
     const first = await read();
     assert.equal(first.wishes.length, 12);

@@ -4,7 +4,7 @@
 
 - เปิดหน้าเว็บหลักเพื่ออ่านกระดาษจดหมาย หรือสแกน QR เพื่อเข้า **ฟอร์มเขียนคำอวยพร** โดยตรง เลือกสีซอง 4 สี และดูตัวอย่างก่อนส่ง
 - เมื่อส่งสำเร็จ เว็บจะกลับหน้าท้องฟ้าอัตโนมัติ กระดาษจดหมายใหม่ขึ้นพร้อมข้อความเต็มและชื่อผู้ส่ง
-- ผู้ที่เข้าถึงเว็บอ่านจดหมายบนท้องฟ้าได้ ผู้ส่งต้องยินยอมให้แสดงชื่อเล่นและข้อความก่อนส่ง ชื่อเล่นเว้นว่างได้
+- ผู้ที่เข้าถึงเว็บอ่านจดหมายบนท้องฟ้าได้ ฟอร์มแจ้งว่าชื่อเล่นและข้อความจะแสดงแก่ผู้เข้าถึงเว็บ ชื่อเล่นเว้นว่างได้
 - เพลงบรรเลงเริ่มเงียบและเปิดเองได้ ซองเคลื่อนไหวเบา ๆ ตามการตั้งค่า Reduce Motion ของเครื่อง
 
 ## ใช้ในงาน
@@ -23,7 +23,7 @@
 
 ## เปิดบน Windows
 
-ใช้ Node.js 24 LTS แตก ZIP แล้วเปิด PowerShell ที่โฟลเดอร์ `PixelsLetterSky` ซึ่งมี `package.json`
+ใช้ Node.js 24 LTS แตก ZIP แล้วเปิด PowerShell ที่โฟลเดอร์ `PixelsLetters` ซึ่งมี `package.json`
 
 ```powershell
 npm ci --include=dev
@@ -52,7 +52,20 @@ npm run dev
 
 Vercel เก็บข้อมูลใน Redis ส่วน SQLite บนเครื่องเป็นคนละฐานข้อมูล จดหมายบน Vercel จึงคงอยู่เมื่อรีเฟรชและหลัง Deploy ใหม่ ตราบใดที่ใช้ Redis และ `EVENT_ID` เดิม โค้ดฉบับนี้ใช้พื้นที่แยกจากเวอร์ชันที่อนุญาตให้ Pixels อ่านคนเดียว เพื่อให้จดหมายเก่าคงเป็นส่วนตัว หากต้องกลับไปอ่านข้อความเก่า ให้ใช้เว็บเวอร์ชันเดิมกับฐานข้อมูลเดิม
 
-หาก API คืน `503 WISH_STORE_UNAVAILABLE` บน Vercel ให้ตรวจทั้ง URL และ token ของ Redis และ Deploy ใหม่หลังแก้ Environment Variables
+### เมื่อหน้าจดหมายโหลดไม่ได้บน Vercel
+
+- ระบบบนเครื่องใช้ SQLite เมื่อ `USE_REDIS=false` หรือไม่ได้ตั้งค่า แต่ `/api/wishes` บน Vercel ใช้ Redis เสมอ
+- ถ้าเชื่อม Upstash ผ่าน **Vercel Marketplace** ให้ตรวจว่ามีครบทั้ง `KV_REST_API_URL` และ `KV_REST_API_TOKEN` ใน Production ของโปรเจกต์ `pixels-letters` หากคัดลอกมาจาก Upstash Console เอง ให้ตั้งคู่ `UPSTASH_REDIS_REST_URL` และ `UPSTASH_REDIS_REST_TOKEN` จากฐานเดียวกัน URL ต้องเป็น HTTPS และ token ต้องเขียนได้
+- ใส่ค่าใน **Settings → Environment Variables** แล้วกด **Redeploy** ที่ Production Deployment เก็บค่า token ไว้ฝั่งเซิร์ฟเวอร์
+- ตรวจ `/api/wishes` ว่าได้ HTTP 200 และ JSON ที่มี `wishes` การตอบรายการว่างจากฐานใหม่ถือว่าเชื่อมสำเร็จ จดหมาย SQLite ที่มีเฉพาะบนเครื่องต้องย้ายไป Redis แยกต่างหากหากต้องการนำขึ้นเว็บ
+- หากยังได้ 503 ให้ดูช่อง Response หรือ Function Logs เพื่อดูรหัสด้านล่าง
+
+| รหัส | จุดที่ควรตรวจ |
+| --- | --- |
+| `REDIS_CONFIG_MISSING` | URL และ token ครบคู่ใน Production หรือยัง |
+| `REDIS_CONFIG_INVALID` | URL เป็น REST HTTPS ของ Upstash หรือไม่ |
+| `REDIS_AUTH_FAILED` | Token ตรงกับ URL และยังใช้งานได้หรือไม่ |
+| `REDIS_CONNECTION_FAILED`, `REDIS_REQUEST_FAILED` | ฐานข้อมูลยังพร้อมใช้งานและ token มีสิทธิ์สำหรับคำสั่งนั้นหรือไม่ |
 
 ## ไฟล์หลัก
 

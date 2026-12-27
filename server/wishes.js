@@ -1,3 +1,5 @@
+import { RedisStoreError } from "./redis.js";
+
 const colours = new Set(["peach", "cream", "mint", "lilac"]);
 const uuid =
   /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
@@ -137,10 +139,14 @@ export function makeWishHandler(env, store) {
       });
 
       return json({ ok: true }, 201);
-    } catch {
+    } catch (failure) {
+      const code = failure instanceof RedisStoreError
+        ? failure.code
+        : "WISH_STORE_UNAVAILABLE";
+      console.error("[pixels-wishes]", request.method, code);
       return json(
         {
-          code: "WISH_STORE_UNAVAILABLE",
+          code,
           error: "เชื่อมต่อที่เก็บจดหมายไม่ได้ กรุณาลองใหม่อีกครั้ง",
         },
         503,
