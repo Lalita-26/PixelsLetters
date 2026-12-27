@@ -98,7 +98,7 @@ export default function ProjectorSky({ endpoint }) {
       <header className="stage-header">
         <div>
           <h1 id="screen-title">จดหมายใต้แสงดาว</h1>
-          <p>ฝากคำอวยพรให้ Pixels แล้วอ่านจดหมายบนท้องฟ้าได้เลย</p>
+          <p>ฝากคำอวยพรแล้วอ่านจดหมายบนท้องฟ้าได้เลย</p>
         </div>
         <div className="stage-nav">
           <a className="btn-quiet" href="#wall">จดหมายอวยพรทั้งหมด</a>
